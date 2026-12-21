@@ -90,10 +90,15 @@ table_style=ParagraphStyle("Table",fontName="Times",fontSize=7.4,leading=9,space
 cell_style=ParagraphStyle("Cell",fontName="Times",fontSize=6.8,leading=8.3)
 head_style=ParagraphStyle("CellHead",fontName="Times-Bold",fontSize=7.4,leading=9)
 
+def fix_exponents(value):
+    # Liberation Serif does not contain superscript minus; keep negative powers explicit.
+    digits=str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹","0123456789")
+    return re.sub(r"10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)",lambda m:"10^-"+m.group(1).translate(digits),str(value))
+
 def clean_lines(text):
     lines=[]
     for line in text.splitlines():
-        s=line.strip()
+        s=fix_exponents(line.strip())
         if not s: 
             lines.append("")
             continue
@@ -347,7 +352,7 @@ for i in range(7):
     if cut is not None: lines=lines[cut:]
     # Theory is a continuous section, without artificial subheadings.
     for idx in THEORY_BY_WORK[i]:
-        story.append(Paragraph(escape(THEORY[idx]),body))
+        story.append(Paragraph(escape(fix_exponents(THEORY[idx])),body))
     # Remaining source material starts with the algorithm/calculations and retains original results.
     if theory_idx is None:
         # Keep any source headings and calculations after the newly added theory.
