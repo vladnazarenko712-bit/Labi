@@ -290,17 +290,9 @@ for i in range(7):
     objective_idx=next((k for k,x in enumerate(lines) if re.match(r"^цель\b",x,re.I)),None)
     theory_idx=next((k for k,x in enumerate(lines) if re.search(r"теоретические основы",x,re.I)),None)
     if theory_idx is not None:
-        lines=lines[theory_idx:]
-    if theory_idx is None:
-        insert_at=0
-        story.append(Paragraph("Теоретические основы",heading))
-    else:
-        before=lines[:theory_idx]
-        after=lines[theory_idx+1:]
-        if before: add_text_block(story,before,i+1)
-        story.append(Paragraph("Теоретические основы",heading))
-        lines=after
-        # Drop the old, duplicated theory from the source PDF; retain the data/task section.
+        lines=lines[theory_idx+1:]
+    story.append(Paragraph("Теоретические основы",heading))
+    # Drop the old, duplicated theory from the source PDF; retain the data/task section.
         stop_patterns = (r"Исходные данные", r"Практическое задание") if i != 5 else (r"Первая помощь",)
         cut = None
         for k,ln in enumerate(lines):
