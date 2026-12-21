@@ -163,7 +163,7 @@ story += [Spacer(1,42*mm),Paragraph("ПРАКТИЧЕСКИЕ РАБОТЫ",cove
 for i in range(7):
     raw=all_text[starts[i]:starts[i+1]]
     lines=clean_lines(raw)
-    lines=remove_input_data(lines)
+    # Keep all source tables and variant-specific input-data rows intact.
     lines=strip_title(lines,i+1)
     overall_idx=next((k for k,x in enumerate(lines) if re.search(r"общий итог",x,re.I)),None)
     if overall_idx is not None:
