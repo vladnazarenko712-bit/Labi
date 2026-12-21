@@ -119,10 +119,10 @@ with temp.open("wb") as stream:
     writer.write(stream)
 temp.replace(PDF)
 
-# Remove every "Исходные данные" block while preserving calculations and results.
-# Redact from the heading through the content immediately before the next
-# recognized work section (calculation, formulas, timetable, conclusion, etc.).
-pdf = fitz.open(str(PDF))
+# Remove "Исходные данные" and reflow the remaining page content upward.
+# This avoids the large blank gaps left by simple white redaction.
+source_pdf = fitz.open(str(PDF))
+reflowed = fitz.open()
 next_headers = (
     "расчёт", "расчет", "формулы", "суточный хронометраж",
     "расчёт неканцерогенного риска", "расчёт канцерогенного риска",
@@ -131,32 +131,54 @@ next_headers = (
     "расчёт эвакуации", "расчет эвакуации", "итоговая таблица"
 )
 removed_data_blocks = 0
-for page in pdf:
-    blocks = sorted(page.get_text("blocks"), key=lambda b: (b[1], b[0]))
-    starts = [i for i, b in enumerate(blocks)
-              if "исходные данные" in b[4].lower()]
-    for idx in reversed(starts):
+for page_no, src_page in enumerate(source_pdf):
+    width, height = src_page.rect.width, src_page.rect.height
+    blocks = sorted(src_page.get_text("blocks"), key=lambda b: (b[1], b[0]))
+    starts = [i for i, block in enumerate(blocks)
+              if "исходные данные" in block[4].lower()]
+    intervals = []
+    for idx in starts:
         start_y = max(0, blocks[idx][1] - 2)
-        end_y = page.rect.height - 2
-        for b in blocks[idx + 1:]:
-            txt = " ".join(b[4].lower().split())
+        end_y = height
+        for block in blocks[idx + 1:]:
+            txt = " ".join(block[4].lower().split())
             if any(txt.startswith(h) for h in next_headers):
-                end_y = max(start_y + 2, b[1] - 1)
+                end_y = max(start_y + 2, block[1] - 1)
                 break
-        page.add_redact_annot(
-            fitz.Rect(0, start_y, page.rect.width, end_y),
-            fill=(1, 1, 1)
-        )
+        intervals.append((start_y, end_y))
         removed_data_blocks += 1
-    if starts:
-        page.apply_redactions()
+
+    # Merge overlapping removal ranges before composing the page.
+    merged = []
+    for lo, hi in sorted(intervals):
+        if merged and lo <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], hi))
+        else:
+            merged.append((lo, hi))
+
+    dst_page = reflowed.new_page(width=width, height=height)
+    if not merged:
+        dst_page.show_pdf_page(dst_page.rect, source_pdf, page_no)
+        continue
+
+    cursor = 0
+    shift = 0
+    for lo, hi in merged + [(height, height)]:
+        if lo > cursor:
+            clip = fitz.Rect(0, cursor, width, lo)
+            target = fitz.Rect(0, cursor - shift, width, lo - shift)
+            dst_page.show_pdf_page(target, source_pdf, page_no, clip=clip)
+        shift += hi - lo
+        cursor = hi
+
 assert removed_data_blocks >= 5, (
     f"Найдено слишком мало блоков исходных данных: {removed_data_blocks}"
 )
-data_clean = PDF.with_suffix(".data-clean.pdf")
-pdf.save(str(data_clean), garbage=4, deflate=True)
-pdf.close()
-data_clean.replace(PDF)
+reflowed_path = PDF.with_suffix(".reflowed.pdf")
+reflowed.save(str(reflowed_path), garbage=4, deflate=True)
+reflowed.close()
+source_pdf.close()
+reflowed_path.replace(PDF)
 
 # Remove the unwanted trailing overall conclusion without touching the final
 # practical's control-question text above it.
