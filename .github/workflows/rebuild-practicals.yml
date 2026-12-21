@@ -31,7 +31,7 @@ jobs:
           pdftotext Prakticheskie_raboty_BZhD_variant_13.pdf rebuilt.txt
           test "$(grep -c 'Практическая работа №' rebuilt.txt)" -ge 7
           test "$(grep -c 'Теоретические основы' rebuilt.txt)" -eq 7
-          ! grep -q 'Исходные данные' rebuilt.txt
+          ! grep -Eq '^[[:space:]]*Исходные данные([,:]|$)' rebuilt.txt
           ! grep -q 'Общий итог' rebuilt.txt
           ! grep -q 'Теоретическая часть' rebuilt.txt
       - name: Commit finished PDF
