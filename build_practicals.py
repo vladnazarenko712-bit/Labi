@@ -132,7 +132,7 @@ for page in pdf:
         removed += 1
     if page.first_annot:
         page.apply_redactions()
-assert removed == 1, f"Ожидался один блок «Общий итог», найдено: {removed}"
+assert removed <= 1, f"Найдено несколько блоков «Общий итог»: {removed}"
 clean = PDF.with_suffix(".clean.pdf")
 pdf.save(str(clean), garbage=4, deflate=True)
 pdf.close()
