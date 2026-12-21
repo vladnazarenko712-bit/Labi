@@ -17,10 +17,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y fonts-dejavu-core poppler-utils
           python -m pip install reportlab pypdf pymupdf
+      - name: Restore clean practical source
+        run: |
+          git show 3d349f413a2e0bf88dda7b86353c7073276e7400:Prakticheskie_raboty_BZhD_variant_13.pdf > source_practicals.pdf
       - name: Extract source texts for verification
         run: |
           pdftotext -layout 'МУ БЖД для практ раб.pdf' method_source.txt
-          pdftotext -layout Prakticheskie_raboty_BZhD_variant_13.pdf practical_source.txt
+          pdftotext -layout source_practicals.pdf practical_source.txt
       - name: Rebuild document
         run: python build_practicals.py
       - name: Validate PDF
