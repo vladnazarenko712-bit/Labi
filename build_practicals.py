@@ -62,20 +62,33 @@ OBJECTIVES = [
 "Изучить виды кровотечений и способы временной остановки кровопотери."
 ]
 
-font_regular="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-font_bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-pdfmetrics.registerFont(TTFont("DV",font_regular))
-pdfmetrics.registerFont(TTFont("DVB",font_bold))
+# Liberation Serif is metrically compatible with Times New Roman and includes Cyrillic.
+# Install fonts-liberation in the GitHub Actions runner before building.
+font_root=Path("/usr/share/fonts/truetype/liberation2")
+if not font_root.exists():
+    font_root=Path("/usr/share/fonts/truetype/liberation")
+font_regular=font_root/"LiberationSerif-Regular.ttf"
+font_bold=font_root/"LiberationSerif-Bold.ttf"
+font_italic=font_root/"LiberationSerif-Italic.ttf"
+font_bold_italic=font_root/"LiberationSerif-BoldItalic.ttf"
+for font_path in (font_regular,font_bold,font_italic,font_bold_italic):
+    if not font_path.exists():
+        raise FileNotFoundError(f"Не найден шрифт Times New Roman-compatible: {font_path}")
+pdfmetrics.registerFont(TTFont("Times",str(font_regular)))
+pdfmetrics.registerFont(TTFont("Times-Bold",str(font_bold)))
+pdfmetrics.registerFont(TTFont("Times-Italic",str(font_italic)))
+pdfmetrics.registerFont(TTFont("Times-BoldItalic",str(font_bold_italic)))
+pdfmetrics.registerFontFamily("Times",normal="Times",bold="Times-Bold",italic="Times-Italic",boldItalic="Times-BoldItalic")
 styles=getSampleStyleSheet()
-cover=ParagraphStyle("Cover",fontName="DVB",fontSize=18,leading=24,alignment=TA_CENTER,spaceAfter=12)
-work_title=ParagraphStyle("WorkTitle",fontName="DVB",fontSize=13,leading=17,alignment=TA_CENTER,spaceAfter=10,keepWithNext=True)
-goal=ParagraphStyle("Goal",fontName="DV",fontSize=9.2,leading=13,spaceAfter=8)
-heading=ParagraphStyle("Heading",fontName="DVB",fontSize=10.5,leading=13,spaceBefore=7,spaceAfter=4,keepWithNext=True)
-body=ParagraphStyle("Body",fontName="DV",fontSize=8.7,leading=12,spaceAfter=5)
-small=ParagraphStyle("Small",fontName="DV",fontSize=7.4,leading=9.5,spaceAfter=3)
-table_style=ParagraphStyle("Table",fontName="DV",fontSize=6.8,leading=8.3,spaceAfter=3)
+cover=ParagraphStyle("Cover",fontName="Times-Bold",fontSize=20,leading=26,alignment=TA_CENTER,spaceAfter=12)
+work_title=ParagraphStyle("WorkTitle",fontName="Times-Bold",fontSize=14,leading=18,alignment=TA_CENTER,spaceAfter=10,keepWithNext=True)
+goal=ParagraphStyle("Goal",fontName="Times",fontSize=11,leading=14,spaceAfter=8)
+heading=ParagraphStyle("Heading",fontName="Times-Bold",fontSize=12,leading=15,spaceBefore=7,spaceAfter=4,keepWithNext=True)
+body=ParagraphStyle("Body",fontName="Times",fontSize=10.5,leading=13,spaceAfter=5)
+small=ParagraphStyle("Small",fontName="Times",fontSize=9.2,leading=11,spaceAfter=3)
+table_style=ParagraphStyle("Table",fontName="Times",fontSize=7.4,leading=9,spaceAfter=3)
 cell_style=ParagraphStyle("Cell",fontName="DV",fontSize=6.8,leading=8.3)
-head_style=ParagraphStyle("CellHead",fontName="DVB",fontSize=6.8,leading=8.3)
+head_style=ParagraphStyle("CellHead",fontName="Times-Bold",fontSize=7.4,leading=9)
 
 def clean_lines(text):
     lines=[]
@@ -253,7 +266,7 @@ def add_text_block(story, lines, work_no):
                     if prefix:
                         story.append(Paragraph(escape(prefix),body))
                 elif len(buf)>1 and sum(bool(re.search(r"\s{2,}",x)) for x in buf)>=2:
-                    story.append(Preformatted("\n".join(buf),ParagraphStyle("Pre",fontName="DV",fontSize=6.5,leading=8.1)))
+                    story.append(Preformatted("\n".join(buf),ParagraphStyle("Pre",fontName="Times",fontSize=7.2,leading=8.8)))
                 else:
                     story.append(Paragraph(escape(joined).replace("  "," "),body))
             buf=[]
@@ -344,7 +357,7 @@ for i in range(7):
 
 def footer(canvas,document):
     canvas.saveState()
-    canvas.setFont("DV",7)
+    canvas.setFont("Times",8)
     canvas.drawCentredString(A4[0]/2,8*mm,f"БЖД · вариант 13 · страница {document.page}")
     canvas.restoreState()
 
