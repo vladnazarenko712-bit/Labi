@@ -293,17 +293,17 @@ for i in range(7):
         lines=lines[theory_idx+1:]
     story.append(Paragraph("Теоретические основы",heading))
     # Drop the old, duplicated theory from the source PDF; retain the data/task section.
-        stop_patterns = (r"Исходные данные", r"Практическое задание") if i != 5 else (r"Первая помощь",)
-        cut = None
-        for k,ln in enumerate(lines):
-            for pat in stop_patterns:
-                m=re.search(pat,ln,re.I)
-                if m:
-                    lines[k]=ln[m.start():]
-                    cut=k
-                    break
-            if cut is not None: break
-        if cut is not None: lines=lines[cut:]
+    stop_patterns = (r"Исходные данные", r"Практическое задание") if i != 5 else (r"Первая помощь",)
+    cut = None
+    for k,ln in enumerate(lines):
+        for pat in stop_patterns:
+            m=re.search(pat,ln,re.I)
+            if m:
+                lines[k]=ln[m.start():]
+                cut=k
+                break
+        if cut is not None: break
+    if cut is not None: lines=lines[cut:]
     # Theory is a continuous section, without artificial subheadings.
     for idx in THEORY_BY_WORK[i]:
         story.append(Paragraph(escape(THEORY[idx]),body))
