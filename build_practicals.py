@@ -291,7 +291,7 @@ for i in range(7):
     else:
         before=lines[:theory_idx]
         after=lines[theory_idx+1:]
-        if before: add_text_block(story,before)
+        if before: add_text_block(story,before,i+1)
         story.append(Paragraph("Теоретические основы",heading))
         lines=after
         # Drop the old, duplicated theory from the source PDF; retain the data/task section.
