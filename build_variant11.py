@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -10,22 +11,32 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Table, TableStyle
 
 OUT=Path("Prakticheskie_raboty_BZhD_variant_11.pdf")
-pdfmetrics.registerFont(TTFont("DV","/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
-pdfmetrics.registerFont(TTFont("DVB","/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"))
+# Liberation Serif closely matches Times New Roman and includes Cyrillic.
+font_root=Path("/usr/share/fonts/truetype/liberation2")
+if not font_root.exists():
+ font_root=Path("/usr/share/fonts/truetype/liberation")
+for name,filename in [("Times","LiberationSerif-Regular.ttf"),("Times-Bold","LiberationSerif-Bold.ttf"),("Times-Italic","LiberationSerif-Italic.ttf"),("Times-BoldItalic","LiberationSerif-BoldItalic.ttf")]:
+ path=font_root/filename
+ if not path.exists(): raise FileNotFoundError(f"Не найден шрифт: {path}")
+ pdfmetrics.registerFont(TTFont(name,str(path)))
+pdfmetrics.registerFontFamily("Times",normal="Times",bold="Times-Bold",italic="Times-Italic",boldItalic="Times-BoldItalic")
 styles={
-"title":ParagraphStyle("t",fontName="DVB",fontSize=13,leading=17,alignment=TA_CENTER,spaceAfter=9,keepWithNext=True),
-"cover":ParagraphStyle("c",fontName="DVB",fontSize=19,leading=25,alignment=TA_CENTER,spaceAfter=12),
-"goal":ParagraphStyle("g",fontName="DV",fontSize=9,leading=12,spaceAfter=7),
-"head":ParagraphStyle("h",fontName="DVB",fontSize=10.2,leading=13,spaceBefore=7,spaceAfter=4,keepWithNext=True),
-"body":ParagraphStyle("b",fontName="DV",fontSize=8.5,leading=11.5,spaceAfter=4),
-"small":ParagraphStyle("s",fontName="DV",fontSize=7.6,leading=10,spaceAfter=3),
-"cell":ParagraphStyle("cell",fontName="DV",fontSize=6.8,leading=8.3),
-"th":ParagraphStyle("th",fontName="DVB",fontSize=6.8,leading=8.3)}
+"title":ParagraphStyle("t",fontName="Times-Bold",fontSize=14,leading=18,alignment=TA_CENTER,spaceAfter=10,keepWithNext=True),
+"cover":ParagraphStyle("c",fontName="Times-Bold",fontSize=20,leading=26,alignment=TA_CENTER,spaceAfter=12),
+"goal":ParagraphStyle("g",fontName="Times",fontSize=11,leading=14,spaceAfter=8),
+"head":ParagraphStyle("h",fontName="Times-Bold",fontSize=12,leading=15,spaceBefore=7,spaceAfter=4,keepWithNext=True),
+"body":ParagraphStyle("b",fontName="Times",fontSize=10.5,leading=13,spaceAfter=5),
+"small":ParagraphStyle("s",fontName="Times",fontSize=9.2,leading=11,spaceAfter=3),
+"cell":ParagraphStyle("cell",fontName="Times",fontSize=6.8,leading=8.3),
+"th":ParagraphStyle("th",fontName="Times-Bold",fontSize=7.4,leading=9)}
+def fix_exponents(value):
+ digits=str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹","0123456789")
+ return re.sub(r"10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)",lambda m:"10^-"+m.group(1).translate(digits),str(value))
 S=[]
-def p(x,st="body"): S.append(Paragraph(escape(x),styles[st]))
+def p(x,st="body"): S.append(Paragraph(escape(fix_exponents(x)),styles[st]))
 def h(x): p(x,"head")
 def tb(rows,widths):
- d=[[Paragraph(escape(str(v)),styles["th"] if i==0 else styles["cell"]) for v in r] for i,r in enumerate(rows)]
+ d=[[Paragraph(escape(fix_exponents(v)),styles["th"] if i==0 else styles["cell"]) for v in r] for i,r in enumerate(rows)]
  t=Table(d,colWidths=widths,repeatRows=1,hAlign="LEFT")
  t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#E8EDF3")),("GRID",(0,0),(-1,-1),.35,colors.HexColor("#9AA5B1")),("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),4),("RIGHTPADDING",(0,0),(-1,-1),4),("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4)]))
  S.extend([t,Spacer(1,5)])
@@ -263,7 +274,7 @@ qa([
 ])
 
 def footer(c,d):
- c.saveState();c.setFont("DV",7);c.drawCentredString(A4[0]/2,8*mm,f"БЖД · вариант 11 · страница {d.page}");c.restoreState()
+ c.saveState();c.setFont("Times",8);c.drawCentredString(A4[0]/2,8*mm,f"БЖД · вариант 11 · страница {d.page}");c.restoreState()
 doc=SimpleDocTemplate(str(OUT),pagesize=A4,rightMargin=16*mm,leftMargin=16*mm,topMargin=14*mm,bottomMargin=14*mm)
 doc.build(S,onFirstPage=footer,onLaterPages=footer)
 print(f"Created {OUT}.")
