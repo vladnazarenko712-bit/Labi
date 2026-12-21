@@ -89,8 +89,7 @@ story = []
 for i, (heading, sections) in enumerate(theory):
     if i:
         story.append(PageBreak())
-    story.append(Paragraph(heading, title))
-    story.append(Paragraph("Теоретическая часть", section))
+    story.append(Paragraph("Теоретическая часть", title))
     for subheading, paragraph in sections:
         story.append(Paragraph(subheading, section))
         story.append(Paragraph(paragraph, body))
