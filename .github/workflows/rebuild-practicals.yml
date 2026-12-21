@@ -18,26 +18,26 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-dejavu-core poppler-utils
-          python -m pip install reportlab pypdf pymupdf
-      - name: Restore clean practical source
+          python -m pip install reportlab pymupdf
+      - name: Restore original completed practicals
         run: |
-          git show 202a71c257cf1bb8b96f83c3c84bcb6cf3d643fe:Prakticheskie_raboty_BZhD_variant_13.pdf > source_practicals.pdf
-      - name: Extract source texts for verification
-        run: |
-          pdftotext -layout 'МУ БЖД для практ раб.pdf' method_source.txt
-          pdftotext -layout source_practicals.pdf practical_source.txt
+          git show bc5762f149ecb6e2fab3eb1a5695886a0d6f1040:Prakticheskie_raboty_BZhD_variant_13.pdf > source_practicals.pdf
+          pdfinfo source_practicals.pdf | grep Pages
       - name: Rebuild document
         run: python build_practicals.py
       - name: Validate PDF
         run: |
           pdfinfo Prakticheskie_raboty_BZhD_variant_13.pdf | grep Pages
           pdftotext Prakticheskie_raboty_BZhD_variant_13.pdf rebuilt.txt
-          ! grep -q "Теоретическая часть" rebuilt.txt
-          grep -q "Теоретические основы" rebuilt.txt
+          test "$(grep -c 'Практическая работа №' rebuilt.txt)" -ge 7
+          test "$(grep -c 'Теоретические основы' rebuilt.txt)" -eq 7
+          ! grep -q 'Исходные данные' rebuilt.txt
+          ! grep -q 'Общий итог' rebuilt.txt
+          ! grep -q 'Теоретическая часть' rebuilt.txt
       - name: Commit finished PDF
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Prakticheskie_raboty_BZhD_variant_13.pdf method_source.txt practical_source.txt
-          git commit -m "Rebuild variant 13 PDF with theory in each practical"
+          git add Prakticheskie_raboty_BZhD_variant_13.pdf
+          git commit -m "Rebuild variant 13 PDF in consistent academic format"
           git push
