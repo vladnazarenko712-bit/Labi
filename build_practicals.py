@@ -165,6 +165,9 @@ for i in range(7):
     lines=clean_lines(raw)
     lines=remove_input_data(lines)
     lines=strip_title(lines,i+1)
+    overall_idx=next((k for k,x in enumerate(lines) if re.match(r"^общий итог\\b",x,re.I)),None)
+    if overall_idx is not None:
+        lines=lines[:overall_idx]
     story.append(Paragraph(f"Практическая работа № {i+1}. {escape(TITLES[i])}",work_title))
     # Keep the original objective from the source PDF.
     objective_idx=next((k for k,x in enumerate(lines) if re.match(r"^цель\b",x,re.I)),None)
