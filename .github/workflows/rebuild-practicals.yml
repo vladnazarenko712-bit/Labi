@@ -27,8 +27,8 @@ jobs:
         run: |
           pdfinfo Prakticheskie_raboty_BZhD_variant_13.pdf | grep Pages
           pdftotext Prakticheskie_raboty_BZhD_variant_13.pdf rebuilt.txt
-          grep -q "Теоретическая часть" rebuilt.txt
-          test "$(grep -c "Теоретическая часть" rebuilt.txt)" -eq 7
+          ! grep -q "Теоретическая часть" rebuilt.txt
+          grep -q "Теоретические основы" rebuilt.txt
       - name: Commit finished PDF
         run: |
           git config user.name "github-actions[bot]"
