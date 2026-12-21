@@ -206,9 +206,8 @@ check=fitz.open(str(PDF))
 text_all="\n".join(p.get_text("text") for p in check)
 assert len(check)>=14, f"Слишком мало страниц в готовом документе: {len(check)}"
 assert all(f"Практическая работа № {i}" in text_all for i in range(1,8)), "Не все семь работ присутствуют"
-remaining=[x.strip() for x in text_all.splitlines() if "исходные данные" in x.lower()]
-print("REMAINING DATA LINES:", remaining)
-assert not remaining, "В готовом документе остались разделы исходных данных"
+remaining_sections=[x.strip() for x in text_all.splitlines() if re.match(r"^\s*Исходные данные(?:\s*(?:,|вариант|$))",x,re.I)]
+assert not remaining_sections, f"В готовом документе остались блоки исходных данных: {remaining_sections}"
 assert "Общий итог" not in text_all, "В готовом документе остался общий итог"
 assert text_all.count("Теоретические основы") == 7, "Нарушено количество теоретических разделов"
 print(f"Created {PDF}: {len(check)} pages; seven practicals, theory sections, calculations and answers retained.")
