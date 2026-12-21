@@ -210,8 +210,11 @@ def add_text_block(story, lines, work_no):
             if joined:
                 # The source PDF flattened tables into one text run. Their values are
                 # restored as real ReportLab tables by add_work_tables().
-                if re.search(r"Вещество\s+C,|Показатель\s+Результат|Автобус\s+M,|Суточный\s+хронометраж|ИТОГО\s+24,0",joined,re.I):
-                    pass
+                m_table=re.search(r"Вещество\s+C,|Показатель\s+Результат|Автобус\s+M,|Суточный\s+хронометраж|ИТОГО\s+24,0",joined,re.I)
+                if m_table:
+                    prefix=joined[:m_table.start()].strip()
+                    if prefix:
+                        story.append(Paragraph(escape(prefix),body))
                 elif len(buf)>1 and sum(bool(re.search(r"\s{2,}",x)) for x in buf)>=2:
                     story.append(Preformatted("\n".join(buf),ParagraphStyle("Pre",fontName="DV",fontSize=6.5,leading=8.1)))
                 else:
