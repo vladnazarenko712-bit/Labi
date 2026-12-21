@@ -75,7 +75,7 @@ out=PdfWriter()
 # Cover from the previous combined document.
 out.add_page(reader.pages[10])
 # Map retained calculation pages for practical works 1–7.
-groups=[(11,12),(13,14),(15,16),(18,18),(19,20),(21,21),(22,23)]
+groups=[(11,12),(13,14),(15,17),(18,18),(19,20),(21,21),(22,23)]
 for i,(a,b) in enumerate(groups):
     out.add_page(th.pages[i])
     for p in range(a,b+1):
