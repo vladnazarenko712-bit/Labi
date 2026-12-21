@@ -87,7 +87,7 @@ heading=ParagraphStyle("Heading",fontName="Times-Bold",fontSize=12,leading=15,sp
 body=ParagraphStyle("Body",fontName="Times",fontSize=10.5,leading=13,spaceAfter=5)
 small=ParagraphStyle("Small",fontName="Times",fontSize=9.2,leading=11,spaceAfter=3)
 table_style=ParagraphStyle("Table",fontName="Times",fontSize=7.4,leading=9,spaceAfter=3)
-cell_style=ParagraphStyle("Cell",fontName="DV",fontSize=6.8,leading=8.3)
+cell_style=ParagraphStyle("Cell",fontName="Times",fontSize=6.8,leading=8.3)
 head_style=ParagraphStyle("CellHead",fontName="Times-Bold",fontSize=7.4,leading=9)
 
 def clean_lines(text):
