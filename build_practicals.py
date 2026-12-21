@@ -7,6 +7,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.units import mm
 from pypdf import PdfReader, PdfWriter
+import fitz
 
 PDF = Path("Prakticheskie_raboty_BZhD_variant_13.pdf")
 assert PDF.exists(), "Исходный PDF не найден"
@@ -117,4 +118,24 @@ temp = PDF.with_suffix(".rebuilt.pdf")
 with temp.open("wb") as stream:
     writer.write(stream)
 temp.replace(PDF)
-print(f"Created {PDF}: {len(writer.pages)} pages; calculations, tables and answers retained.")
+
+# Remove the unwanted trailing overall conclusion without touching the final
+# practical's control-question text above it.
+pdf = fitz.open(str(PDF))
+removed = 0
+for page in pdf:
+    for rect in page.search_for("Общий итог"):
+        page.add_redact_annot(
+            fitz.Rect(0, max(0, rect.y0 - 3), page.rect.width, page.rect.height - 18),
+            fill=(1, 1, 1)
+        )
+        removed += 1
+    if page.first_annot:
+        page.apply_redactions()
+assert removed == 1, f"Ожидался один блок «Общий итог», найдено: {removed}"
+clean = PDF.with_suffix(".clean.pdf")
+pdf.save(str(clean), garbage=4, deflate=True)
+pdf.close()
+clean.replace(PDF)
+
+print(f"Created {PDF}: {len(writer.pages)} pages; calculations, tables and answers retained; overall conclusion removed.")
