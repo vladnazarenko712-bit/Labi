@@ -214,3 +214,5 @@ assert not remaining_sections, f"В готовом документе остал
 assert "Общий итог" not in text_all, "В готовом документе остался общий итог"
 assert text_all.count("Теоретические основы") == 7, "Нарушено количество теоретических разделов"
 print(f"Created {PDF}: {len(check)} pages; seven practicals, theory sections, calculations and answers retained.")
+
+# Trigger rebuild with review artifact enabled.
