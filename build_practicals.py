@@ -10,8 +10,9 @@ from pypdf import PdfReader, PdfWriter
 import fitz
 
 PDF = Path("Prakticheskie_raboty_BZhD_variant_13.pdf")
-assert PDF.exists(), "Исходный PDF не найден"
-original = PdfReader(str(PDF))
+SOURCE_PDF = Path("source_practicals.pdf")
+assert SOURCE_PDF.exists(), "Базовый PDF практических не найден"
+original = PdfReader(str(SOURCE_PDF))
 # Current document layout: cover, then for each practical one theory page
 # followed by its unchanged calculation/answer pages.
 calc_page_counts = [2, 2, 3, 1, 2, 1, 2]
