@@ -34,6 +34,12 @@ jobs:
           assert "Общий итог" not in t
           print("Validated",len(d),"pages; all seven practicals found.")
           PY
+      - name: Upload finished PDF for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: variant-13-pdf-review
+          path: Prakticheskie_raboty_BZhD_variant_13.pdf
+          retention-days: 7
       - name: Commit finished PDF
         run: |
           git config user.name "github-actions[bot]"
