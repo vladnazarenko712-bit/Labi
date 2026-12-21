@@ -1,0 +1,45 @@
+name: Build BZhD variant 11 PDF
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "build_variant11.py"
+      - ".github/workflows/rebuild-variant11.yml"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDF tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+          python -m pip install reportlab pymupdf
+      - name: Build variant 11 PDF
+        run: python build_variant11.py
+      - name: Validate document
+        run: |
+          python - <<'PY'
+          import fitz, re
+          p="Prakticheskie_raboty_BZhD_variant_11.pdf"
+          d=fitz.open(p)
+          t="\n".join(x.get_text() for x in d)
+          assert len(d) >= 10, len(d)
+          assert all(f"Практическая работа № {i}" in t for i in range(1,8))
+          assert "Вариант № 11" in t
+          assert "Вариант № 13" not in t
+          assert t.count("Теоретические основы") == 7
+          assert "Общий итог" not in t
+          for required in ["МегаФон","Самара","Электромонтёр","Аммиак","Сыр"]:
+              assert required.lower() in t.lower(), required
+          print("Validated",len(d),"pages; seven practicals for variant 11.")
+          PY
+      - name: Commit finished PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Prakticheskie_raboty_BZhD_variant_11.pdf
+          git commit -m "Add completed BZhD practicals for variant 11"
+          git push
