@@ -52,6 +52,15 @@ THEORY = [
 THEORY_BY_WORK = [
 [0,1,2], [3,4,5], [6,7], [8,9,10], [11,12,13], [14,15,16], [17,18,19]
 ]
+OBJECTIVES = [
+"Ознакомиться с понятием риска, концепцией приемлемого риска и оценить неканцерогенный и канцерогенный риск воздействия загрязнённого воздуха.",
+"Определить размеры зоны химического заражения, время подхода облака, продолжительность его поражающего действия и возможные потери населения.",
+"Определить необходимое количество автобусов и расход топлива при эвакуации.",
+"Составить суточный хронометраж энергозатрат для профессии по варианту 13.",
+"Определить риск для здоровья от поступления тяжёлых металлов с водой и продуктами питания.",
+"Изучить последовательность первой помощи при отсутствии нормального дыхания и признаков кровообращения.",
+"Изучить виды кровотечений и способы временной остановки кровопотери."
+]
 
 font_regular="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 font_bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -276,15 +285,12 @@ for i in range(7):
     if overall_idx is not None:
         lines=lines[:overall_idx]
     story.append(Paragraph(f"Практическая работа № {i+1}. {escape(TITLES[i])}",work_title))
-    # Keep the original objective from the source PDF.
+    # Use one clean objective; discard wrapped duplicate fragments from the source PDF.
+    story.append(Paragraph(escape("Цель работы: "+OBJECTIVES[i]),goal))
     objective_idx=next((k for k,x in enumerate(lines) if re.match(r"^цель\b",x,re.I)),None)
-    if objective_idx is not None:
-        objective=lines.pop(objective_idx)
-        story.append(Paragraph(escape(objective),goal))
-    else:
-        story.append(Paragraph("Цель работы: выполнить задание по теме практической работы согласно методическим указаниям.",goal))
-    # Place the expanded material immediately under the existing theory heading.
     theory_idx=next((k for k,x in enumerate(lines) if re.search(r"теоретические основы",x,re.I)),None)
+    if theory_idx is not None:
+        lines=lines[theory_idx:]
     if theory_idx is None:
         insert_at=0
         story.append(Paragraph("Теоретические основы",heading))
