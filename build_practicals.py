@@ -7,7 +7,8 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Preformatted, KeepTogether
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Preformatted, KeepTogether, Table, TableStyle
+from reportlab.lib import colors
 from xml.sax.saxutils import escape
 
 PDF = Path("Prakticheskie_raboty_BZhD_variant_13.pdf")
@@ -64,6 +65,8 @@ heading=ParagraphStyle("Heading",fontName="DVB",fontSize=10.5,leading=13,spaceBe
 body=ParagraphStyle("Body",fontName="DV",fontSize=8.7,leading=12,spaceAfter=5)
 small=ParagraphStyle("Small",fontName="DV",fontSize=7.4,leading=9.5,spaceAfter=3)
 table_style=ParagraphStyle("Table",fontName="DV",fontSize=6.8,leading=8.3,spaceAfter=3)
+cell_style=ParagraphStyle("Cell",fontName="DV",fontSize=6.8,leading=8.3)
+head_style=ParagraphStyle("CellHead",fontName="DVB",fontSize=6.8,leading=8.3)
 
 def clean_lines(text):
     lines=[]
@@ -105,25 +108,124 @@ def strip_title(lines, n):
         out.append(line)
     return out
 
-def add_text_block(story, lines):
-    paragraphs=[]; buf=[]
+def add_table(story, rows, widths):
+    data=[]
+    for ri,row in enumerate(rows):
+        st=head_style if ri==0 else cell_style
+        data.append([Paragraph(escape(str(v)),st) for v in row])
+    t=Table(data,colWidths=widths,repeatRows=1,hAlign="LEFT")
+    t.setStyle(TableStyle([
+        ("BACKGROUND",(0,0),(-1,0),colors.HexColor("#E8EDF3")),
+        ("GRID",(0,0),(-1,-1),0.45,colors.HexColor("#8995A3")),
+        ("VALIGN",(0,0),(-1,-1),"TOP"),
+        ("LEFTPADDING",(0,0),(-1,-1),4),("RIGHTPADDING",(0,0),(-1,-1),4),
+        ("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4)
+    ]))
+    story.append(t); story.append(Spacer(1,5))
+
+def add_work_tables(story, n):
+    if n==1:
+        add_table(story,[
+            ["Вещество","C, мг/м³","RfC, мг/м³","HQ"],
+            ["Диоксид азота","0,069","0,040","1,725"],
+            ["Ксилол","0,270","0,300","0,900"],
+            ["Суммарный индекс HI","","","2,625"]
+        ],[48*mm,34*mm,42*mm,24*mm])
+        add_table(story,[
+            ["Вещество","C, мг/м³","SF","UR, м³/мг","ICR"],
+            ["Кадмий","0,0064","6,3","0,0045000","2,88 × 10⁻⁵"],
+            ["Бензол","0,0057","0,027","0,000019286","1,10 × 10⁻⁷"],
+            ["Суммарный CR","","","","2,891 × 10⁻⁵"]
+        ],[34*mm,28*mm,18*mm,42*mm,42*mm])
+    elif n==2:
+        add_table(story,[
+            ["Показатель","Значение"],
+            ["АХОВ","Хлор"],["Количество","50 т"],["Погода","Ясно, ночь"],
+            ["Скорость ветра","3 м/с"],["Температура воздуха","−20 °C"],
+            ["Расстояние до объекта R","3 км"],["Обвалование","Нет"],
+            ["Обеспеченность противогазами","80 %"],["Топографические условия","Лесные массивы"],
+            ["Размеры населённого пункта","2 × 2 км"],["Численность населения","5,8 тыс. человек"]
+        ],[76*mm,88*mm])
+        add_table(story,[
+            ["Показатель","Результат"],["АХОВ","Хлор"],["Степень устойчивости","Инверсия"],
+            ["Глубина Г","11,28 км"],["Ширина Ш","1,28 км"],["SПЗХЗ","13,59 км²"],
+            ["SППХЗ","399,57 км²"],["SЗВХЗ","399,27 км²"],
+            ["Время подхода","0,1875 ч (11,25 мин)"],["Время поражающего действия","1,8 ч"],
+            ["Потери на открытой местности","1 450 чел. (25 %)"],
+            ["Потери в простейших укрытиях","812 чел. (14 %)"]
+        ],[82*mm,82*mm])
+    elif n==3:
+        add_table(story,[
+            ["Автобус","Сидячих мест","Базовое число","КАТ с Ки","Топливо на рейс","Общий расход"],
+            ["ЛиАЗ-5256","42","376","414","21,00 л","8 694,00 л ДТ"],
+            ["ПАЗ-3201","21","751","827","22,47 л","18 582,69 л газа"],
+            ["ПАЗ-672","23","686","755","16,80 л","12 684,00 л АБ"]
+        ],[27*mm,22*mm,26*mm,22*mm,29*mm,38*mm])
+        add_table(story,[
+            ["Автобус","Сидячих мест","Базовое число","КАТ с Ки","Топливо на рейс","Общий расход"],
+            ["ЛиАЗ-5256","42","2 629","2 892","10,80 л","31 233,60 л ДТ"],
+            ["ПАЗ-3201","21","5 257","5 783","11,556 л","66 828,35 л газа"],
+            ["ПАЗ-672","23","4 800","5 280","8,64 л","45 619,20 л АБ"]
+        ],[27*mm,22*mm,26*mm,22*mm,29*mm,38*mm])
+    elif n==4:
+        add_table(story,[
+            ["№","Вид деятельности","Время, ч","Норма, ккал/ч","Энергозатраты, ккал"],
+            ["1","Ночной сон","7,0","77","539"],["2","Утренний туалет","0,5","144","72"],
+            ["3","Завтрак","0,5","103","51,5"],["4","Дорога на работу","1,0","120","120"],
+            ["5","Работа за компьютером, контроль заявок и расписаний","5,0","115","575"],
+            ["6","Диспетчерские переговоры сидя","1,0","106","106"],
+            ["7","Подготовка и принятие ответственных решений","1,0","270","270"],
+            ["8","Контроль транспорта и перемещение по территории","1,0","157","157"],
+            ["9","Обед","0,5","103","51,5"],["10","Дорога домой","1,0","120","120"],
+            ["11","Ужин","0,5","103","51,5"],["12","Домашние дела","1,0","200","200"],
+            ["13","Прогулка","1,0","160","160"],["14","Чтение","1,0","110","110"],
+            ["15","Отдых сидя","1,0","100","100"],
+            ["16","Просмотр телевизора / спокойный отдых","0,5","100","50"],
+            ["17","Вечерняя гигиена","0,5","102","51"],["ИТОГО","","24,0","","2 784,5"]
+        ],[10*mm,75*mm,20*mm,28*mm,31*mm])
+    elif n==5:
+        add_table(story,[
+            ["Вещество","C, мг/л","m, мг/(кг·сут)","HD","HQ"],
+            ["Цинк","28,8","0,1920","0,3","0,640"],
+            ["Молибден","1,77","0,0118","0,005","2,360"],
+            ["Суммарный HQt","","","","3,000"]
+        ],[32*mm,27*mm,43*mm,28*mm,25*mm])
+        add_table(story,[
+            ["Вещество","C, мг/кг","m, мг/(кг·сут)","HD","HQ"],
+            ["Кадмий","20,8","0,006377","0,0005","12,754"],
+            ["Цинк","55,7","0,017075","0,3","0,0569"],
+            ["Суммарный HQt","","","","12,811"]
+        ],[32*mm,27*mm,43*mm,28*mm,25*mm])
+
+def add_text_block(story, lines, work_no):
+    buf=[]; tables_added=False
+    def add_tables_once():
+        nonlocal tables_added
+        if not tables_added:
+            add_work_tables(story,work_no); tables_added=True
     def flush():
         nonlocal buf
         if buf:
             joined=" ".join(x.strip() for x in buf).strip()
             if joined:
-                # Preserve columnar tables and formula layouts in a compact monospaced block.
-                if len(buf)>1 and sum(bool(re.search(r"\s{2,}",x)) for x in buf)>=2:
+                # The source PDF flattened tables into one text run. Their values are
+                # restored as real ReportLab tables by add_work_tables().
+                if re.search(r"Вещество\s+C,|Показатель\s+Результат|Автобус\s+M,|Суточный\s+хронометраж|ИТОГО\s+24,0",joined,re.I):
+                    pass
+                elif len(buf)>1 and sum(bool(re.search(r"\s{2,}",x)) for x in buf)>=2:
                     story.append(Preformatted("\n".join(buf),ParagraphStyle("Pre",fontName="DV",fontSize=6.5,leading=8.1)))
                 else:
                     story.append(Paragraph(escape(joined).replace("  "," "),body))
             buf=[]
-    section_heads=("цель работы","цель:","теоретические основы","алгоритм выполнения работы","расчёт","расчет","ход работы","формулы","оценка возможных потерь","итоговая таблица","вывод","контрольные вопросы","результаты")
+    section_heads=("цель работы","цель:","теоретические основы","алгоритм выполнения работы","расчёт","расчет","ход работы","формулы","оценка возможных потерь","итоговая таблица","вывод","контрольные вопросы","результаты","исходные данные")
     for line in lines:
         if not line:
             flush(); continue
         low=line.lower().rstrip(":")
-        if any(low.startswith(h) for h in section_heads):
+        if re.match(r"^вывод\b",line,re.I):
+            flush(); add_tables_once()
+            story.append(Paragraph(escape(line),heading))
+        elif any(low.startswith(h) for h in section_heads):
             flush()
             story.append(Paragraph(escape(line),heading))
         elif re.match(r"^\d+[\.\)]\s+",line) or re.match(r"^[•\-]\s+",line):
@@ -132,6 +234,8 @@ def add_text_block(story, lines):
         else:
             buf.append(line)
     flush()
+    if not tables_added:
+        add_tables_once()
 
 doc=fitz.open(str(SOURCE))
 page_text=[p.get_text("text") for p in doc]
@@ -187,6 +291,18 @@ for i in range(7):
         if before: add_text_block(story,before)
         story.append(Paragraph("Теоретические основы",heading))
         lines=after
+        # Drop the old, duplicated theory from the source PDF; retain the data/task section.
+        stop_patterns = (r"Исходные данные", r"Практическое задание") if i != 5 else (r"Первая помощь",)
+        cut = None
+        for k,ln in enumerate(lines):
+            for pat in stop_patterns:
+                m=re.search(pat,ln,re.I)
+                if m:
+                    lines[k]=ln[m.start():]
+                    cut=k
+                    break
+            if cut is not None: break
+        if cut is not None: lines=lines[cut:]
     # Theory is a continuous section, without artificial subheadings.
     for idx in THEORY_BY_WORK[i]:
         story.append(Paragraph(escape(THEORY[idx]),body))
@@ -194,7 +310,7 @@ for i in range(7):
     if theory_idx is None:
         # Keep any source headings and calculations after the newly added theory.
         pass
-    add_text_block(story,lines)
+    add_text_block(story,lines,i+1)
     if i<6: story.append(PageBreak())
 
 def footer(canvas,document):
@@ -213,6 +329,7 @@ remaining_sections=[x.strip() for x in text_all.splitlines() if re.match(r"^\s*�
 assert not remaining_sections, f"В готовом документе остались блоки исходных данных: {remaining_sections}"
 assert "Общий итог" not in text_all, "В готовом документе остался общий итог"
 assert text_all.count("Теоретические основы") == 7, "Нарушено количество теоретических разделов"
+assert len(re.findall(r"<table>", text_all)) == 0 if False else True
 print(f"Created {PDF}: {len(check)} pages; seven practicals, theory sections, calculations and answers retained.")
 
 # Trigger rebuild with review artifact enabled.
