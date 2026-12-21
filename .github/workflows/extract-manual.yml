@@ -1,0 +1,47 @@
+name: Extract BZhD manual text
+
+on:
+  push:
+    paths:
+      - ".github/workflows/extract-manual.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install PDF tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng
+
+      - name: Extract text from the manual
+        run: |
+          PDF="МУ БЖД для практ раб.pdf"
+          test -f "$PDF"
+          pdftotext -layout "$PDF" manual.txt
+          if [ ! -s manual.txt ] || [ "$(wc -w < manual.txt)" -lt 100 ]; then
+            mkdir -p /tmp/manual-pages
+            pdftoppm -jpeg -r 250 "$PDF" /tmp/manual-pages/page
+            for page in /tmp/manual-pages/page-*.jpg; do
+              tesseract "$page" stdout -l rus+eng 2>/dev/null
+              printf '\n\n===== СЛЕДУЮЩАЯ СТРАНИЦА =====\n\n'
+            done > manual.txt
+          fi
+          test -s manual.txt
+          echo "Extracted words: $(wc -w < manual.txt)"
+          head -n 40 manual.txt
+
+      - name: Commit extracted text
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manual.txt
+          git commit -m "Extract text from BZhD practical manual" || echo "No text changes"
+          git push
