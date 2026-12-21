@@ -21,7 +21,7 @@ jobs:
           python -m pip install reportlab pypdf pymupdf
       - name: Restore clean practical source
         run: |
-          git show 87dad2fed62b223250aba517adf4b1f6cc698a4f:Prakticheskie_raboty_BZhD_variant_13.pdf > source_practicals.pdf
+          git show 202a71c257cf1bb8b96f83c3c84bcb6cf3d643fe:Prakticheskie_raboty_BZhD_variant_13.pdf > source_practicals.pdf
       - name: Extract source texts for verification
         run: |
           pdftotext -layout 'МУ БЖД для практ раб.pdf' method_source.txt
