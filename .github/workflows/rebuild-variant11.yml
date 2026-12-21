@@ -1,4 +1,4 @@
-name: Build BZhD variant 11 PDF
+name: Rebuild BZhD practicals PDF — variant 11
 on:
   workflow_dispatch:
   push:
@@ -8,38 +8,47 @@ on:
 permissions:
   contents: write
 jobs:
-  build:
+  rebuild:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install PDF tools
+        with:
+          fetch-depth: 0
+      - name: Install PDF tools and Times-compatible fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-dejavu-core
+          sudo apt-get install -y fonts-liberation
           python -m pip install reportlab pymupdf
       - name: Build variant 11 PDF
         run: python build_variant11.py
-      - name: Validate document
+      - name: Validate PDF
         run: |
           python - <<'PY'
-          import fitz, re
-          p="Prakticheskie_raboty_BZhD_variant_11.pdf"
-          d=fitz.open(p)
-          t="\n".join(x.get_text() for x in d)
-          assert len(d) >= 10, len(d)
-          assert all(f"Практическая работа № {i}" in t for i in range(1,8))
-          assert "Вариант № 11" in t
-          assert "Вариант № 13" not in t
-          assert t.count("Теоретические основы") == 7
-          assert "Общий итог" not in t
-          for required in ["МегаФон","Самара","Электромонтёр","Аммиак","Сыр"]:
-              assert required.lower() in t.lower(), required
-          print("Validated",len(d),"pages; seven practicals for variant 11.")
+          import fitz
+          path = "Prakticheskie_raboty_BZhD_variant_11.pdf"
+          doc = fitz.open(path)
+          text = "\\n".join(page.get_text() for page in doc)
+          assert len(doc) >= 14, len(doc)
+          assert all(f"Практическая работа № {i}" in text for i in range(1, 8))
+          assert text.count("Теоретические основы") == 7
+          assert "Вариант № 11" in text
+          assert "Общий итог" not in text
+          assert all(x in text for x in ["0,100", "100 т", "3 455,5", "2,31193"]), "Missing key variant 11 values"
+          fonts = {font[3] for page in doc for font in page.get_fonts(full=True)}
+          assert not any("DejaVu" in name for name in fonts), fonts
+          assert any("LiberationSerif" in name for name in fonts), fonts
+          print(f"Validated {len(doc)} pages, seven practicals, embedded Liberation Serif.")
           PY
+      - name: Upload finished PDF for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: variant-11-pdf-review
+          path: Prakticheskie_raboty_BZhD_variant_11.pdf
+          retention-days: 7
       - name: Commit finished PDF
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Prakticheskie_raboty_BZhD_variant_11.pdf
-          git commit -m "Add completed BZhD practicals for variant 11"
+          git commit -m "Rebuild variant 11 PDF in Times-compatible academic format"
           git push
