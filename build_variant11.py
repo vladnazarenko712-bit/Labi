@@ -37,10 +37,9 @@ def math_markup(value):
  s=escape(fix_exponents(value))
  digits=str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹","0123456789")
  s=re.sub(r"([A-Za-zА-Яа-я0-9)])⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)",lambda m:m.group(1)+"<super>−"+m.group(2).translate(digits)+"</super>",s)
- s=re.sub(r"([A-Za-zА-Яа-я0-9)])\\^\\(?(-?\\d+)\\)?",lambda m:m.group(1)+"<super>"+m.group(2).replace("-","−")+"</super>",s)
- s=re.sub(r"(?<![A-Za-zА-Яа-я0-9])([2-9])√",r"<super>\\1</super>√",s)
- s=re.sub(r"\\bsqrt\\b","√",s,flags=re.I)
- s=re.sub(r"\\bceil\\s*\\(([^()]*)\\)",r"⌈\\1⌉",s,flags=re.I)
+ s=re.sub(r"([A-Za-zА-Яа-я0-9])\^(-?\d+)",lambda m:m.group(1)+"<super>"+m.group(2).replace("-","−")+"</super>",s)
+ s=re.sub(r"(?<![A-Za-zА-Яа-я0-9])([2-9])√",r"<super>\1</super>√",s)
+ s=re.sub(r"\bsqrt\b","√",s,flags=re.I)
  return s
 S=[]
 def p(x,st="body"): S.append(Paragraph(math_markup(x),styles[st]))
