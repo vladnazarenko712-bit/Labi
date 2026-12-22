@@ -264,17 +264,25 @@ def add_text_block(story, lines, work_no):
         if buf:
             joined=" ".join(x.strip() for x in buf).strip()
             if joined:
-                # The source PDF flattened tables into one text run. Their values are
-                # restored as real ReportLab tables by add_work_tables().
-                m_table=re.search(r"Вещество\s+C,|Показатель\s+Результат|Автобус\s+M,|Суточный\s+хронометраж|ИТОГО\s+24,0",joined,re.I)
-                if m_table:
-                    prefix=joined[:m_table.start()].strip()
-                    if prefix:
-                        story.append(Paragraph(escape(prefix),body))
-                elif len(buf)>1 and sum(bool(re.search(r"\s{2,}",x)) for x in buf)>=2:
-                    story.append(Preformatted("\n".join(buf),ParagraphStyle("Pre",fontName="Times",fontSize=7.2,leading=8.8)))
+                # Practical 3 contains multi-step bus-count calculations. Keep each
+                # sentence/formula on its own line instead of merging it into a block.
+                if work_no == 3:
+                    parts=re.split(r"(?<=[.;])\\s+|;\\s*",joined)
+                    for part in (x.strip() for x in parts):
+                        if part:
+                            story.append(Paragraph(escape(part),small if re.search(r"=|КАТ|Побщ|Nбаз",part) else body))
                 else:
-                    story.append(Paragraph(escape(joined).replace("  "," "),body))
+                    # The source PDF flattened tables into one text run. Their values are
+                    # restored as real ReportLab tables by add_work_tables().
+                    m_table=re.search(r"Вещество\\s+C,|Показатель\\s+Результат|Автобус\\s+M,|Суточный\\s+хронометраж|ИТОГО\\s+24,0",joined,re.I)
+                    if m_table:
+                        prefix=joined[:m_table.start()].strip()
+                        if prefix:
+                            story.append(Paragraph(escape(prefix),body))
+                    elif len(buf)>1 and sum(bool(re.search(r"\\s{2,}",x)) for x in buf)>=2:
+                        story.append(Preformatted("\\n".join(buf),ParagraphStyle("Pre",fontName="Times",fontSize=7.2,leading=8.8)))
+                    else:
+                        story.append(Paragraph(escape(joined).replace("  "," "),body))
             buf=[]
     section_heads=("цель работы","цель:","теоретические основы","алгоритм выполнения работы","расчёт","расчет","ход работы","формулы","оценка возможных потерь","итоговая таблица","вывод","контрольные вопросы","результаты","исходные данные")
     for line in lines:
