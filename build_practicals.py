@@ -89,6 +89,7 @@ small=ParagraphStyle("Small",fontName="Times",fontSize=9.2,leading=11,spaceAfter
 table_style=ParagraphStyle("Table",fontName="Times",fontSize=7.4,leading=9,spaceAfter=3)
 cell_style=ParagraphStyle("Cell",fontName="Times",fontSize=6.8,leading=8.3)
 head_style=ParagraphStyle("CellHead",fontName="Times-Bold",fontSize=7.4,leading=9)
+qa_style=ParagraphStyle("ControlQuestions",fontName="Times",fontSize=9.2,leading=11,spaceAfter=3)
 
 def fix_exponents(value):
     # Liberation Serif does not contain superscript minus; keep negative powers explicit.
@@ -201,13 +202,13 @@ def add_work_tables(story, n):
             ["По месту жительства, г. Снежное","36 км","66 230 человек"]
         ],[70*mm,35*mm,47*mm])
         add_table(story,[
-            ["Автобус","Сидячих мест","Базовое число","КАТ с Ки","Топливо на рейс","Общий расход"],
+            ["Автобус","Сидячих мест","Без Ки (базовое)","КАТ с Ки","Топливо на рейс","Общий расход"],
             ["ЛиАЗ-5256","42","376","414","21,00 л","8 694,00 л ДТ"],
             ["ПАЗ-3201","21","751","827","22,47 л","18 582,69 л газа"],
             ["ПАЗ-672","23","686","755","16,80 л","12 684,00 л АБ"]
         ],[27*mm,22*mm,26*mm,22*mm,29*mm,38*mm])
         add_table(story,[
-            ["Автобус","Сидячих мест","Базовое число","КАТ с Ки","Топливо на рейс","Общий расход"],
+            ["Автобус","Сидячих мест","Без Ки (базовое)","КАТ с Ки","Топливо на рейс","Общий расход"],
             ["ЛиАЗ-5256","42","2 629","2 892","10,80 л","31 233,60 л ДТ"],
             ["ПАЗ-3201","21","5 257","5 783","11,556 л","66 828,35 л газа"],
             ["ПАЗ-672","23","4 800","5 280","8,64 л","45 619,20 л АБ"]
@@ -253,7 +254,7 @@ def add_work_tables(story, n):
         ],[32*mm,27*mm,43*mm,28*mm,25*mm])
 
 def add_text_block(story, lines, work_no):
-    buf=[]; tables_added=False
+    buf=[]; tables_added=False; in_qa=False
     def add_tables_once():
         nonlocal tables_added
         if not tables_added:
@@ -280,6 +281,11 @@ def add_text_block(story, lines, work_no):
         if not line:
             flush(); continue
         low=line.lower().rstrip(":")
+        if low.startswith("контрольные вопросы"):
+            flush(); story.append(Paragraph(escape(line),heading)); in_qa=True; continue
+        if in_qa and not any(low.startswith(h) for h in section_heads if h != "контрольные вопросы"):
+            flush(); story.append(Paragraph(escape(line),qa_style)); continue
+        if in_qa: in_qa=False
         if re.match(r"^вывод\b",line,re.I):
             flush(); add_tables_once()
             story.append(Paragraph(escape(line),heading))
