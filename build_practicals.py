@@ -278,7 +278,7 @@ def add_text_block(story, lines, work_no):
                 # Practical 3 contains multi-step bus-count calculations. Keep each
                 # sentence/formula on its own line instead of merging it into a block.
                 if work_no == 3:
-                    parts=[x.strip() for x in re.split(r"(?<=[.;])\\s+|;\\s*",joined) if x.strip()]
+                    parts=[x.strip() for x in re.split(r"(?<=[.;])\s+|;\s*",joined) if x.strip()]
                     for part in parts:
                         low=part.lower()
                         if re.search(r"nбаз|базов",low):
@@ -298,13 +298,13 @@ def add_text_block(story, lines, work_no):
                 else:
                     # The source PDF flattened tables into one text run. Their values are
                     # restored as real ReportLab tables by add_work_tables().
-                    m_table=re.search(r"Вещество\\s+C,|Показатель\\s+Результат|Автобус\\s+M,|Суточный\\s+хронометраж|ИТОГО\\s+24,0",joined,re.I)
+                    m_table=re.search(r"Вещество\s+C,|Показатель\s+Результат|Автобус\s+M,|Суточный\s+хронометраж|ИТОГО\s+24,0",joined,re.I)
                     if m_table:
                         prefix=joined[:m_table.start()].strip()
                         if prefix:
                             story.append(Paragraph(math_markup(prefix),body))
-                    elif len(buf)>1 and sum(bool(re.search(r"\\s{2,}",x)) for x in buf)>=2:
-                        story.append(Preformatted("\\n".join(buf),ParagraphStyle("Pre",fontName="Times",fontSize=7.2,leading=8.8)))
+                    elif len(buf)>1 and sum(bool(re.search(r"\s{2,}",x)) for x in buf)>=2:
+                        story.append(Preformatted("\n".join(buf),ParagraphStyle("Pre",fontName="Times",fontSize=7.2,leading=8.8)))
                     else:
                         story.append(Paragraph(math_markup(joined).replace("  "," "),body))
             buf=[]
