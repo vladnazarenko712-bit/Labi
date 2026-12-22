@@ -93,9 +93,20 @@ qa_style=ParagraphStyle("ControlQuestions",fontName="Times",fontSize=9.2,leading
 formula_style=ParagraphStyle("Formula",fontName="Times",fontSize=10.2,leading=14,leftIndent=12,spaceAfter=5)
 
 def fix_exponents(value):
-    # Liberation Serif does not contain superscript minus; keep negative powers explicit.
+    # Keep mathematical superscript notation intact; math_markup renders it raised.
+    return str(value)
+
+def math_markup(value):
+    s=escape(fix_exponents(value))
     digits=str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹","0123456789")
-    return re.sub(r"10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)",lambda m:"10^-"+m.group(1).translate(digits),str(value))
+    s=re.sub(r"([A-Za-zА-Яа-я0-9)])⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)",
+             lambda m:m.group(1)+"<super>−"+m.group(2).translate(digits)+"</super>",s)
+    s=re.sub(r"([A-Za-zА-Яа-я0-9)])\\^\\(?(-?\\d+)\\)?",
+             lambda m:m.group(1)+"<super>"+m.group(2).replace("-","−")+"</super>",s)
+    s=re.sub(r"(?<![A-Za-zА-Яа-я0-9])([2-9])√",r"<super>\\1</super>√",s)
+    s=re.sub(r"\\bsqrt\\b","√",s,flags=re.I)
+    s=re.sub(r"\\bceil\\s*\\(([^()]*)\\)",r"⌈\\1⌉",s,flags=re.I)
+    return s
 
 def clean_lines(text):
     lines=[]
@@ -141,7 +152,7 @@ def add_table(story, rows, widths):
     data=[]
     for ri,row in enumerate(rows):
         st=head_style if ri==0 else cell_style
-        data.append([Paragraph(escape(str(v)),st) for v in row])
+        data.append([Paragraph(math_markup(str(v)),st) for v in row])
     t=Table(data,colWidths=widths,repeatRows=1,hAlign="LEFT")
     t.setStyle(TableStyle([
         ("BACKGROUND",(0,0),(-1,0),colors.HexColor("#E8EDF3")),
@@ -273,18 +284,18 @@ def add_text_block(story, lines, work_no):
                         low=part.lower()
                         if re.search(r"nбаз|базов",low):
                             story.append(Paragraph("Вычисляем базовое количество автобусов по формуле:",small))
-                            story.append(Paragraph(escape(part),formula_style))
+                            story.append(Paragraph(math_markup(part),formula_style))
                         elif re.search(r"кат|коэффициент использования|\bки\b",low):
                             story.append(Paragraph("Учитываем коэффициент использования и определяем итоговое количество автобусов:",small))
-                            story.append(Paragraph(escape(part),formula_style))
+                            story.append(Paragraph(math_markup(part),formula_style))
                         elif re.search(r"побщ|расход топлива|топлив",low):
                             story.append(Paragraph("Вычисляем расход топлива:",small))
-                            story.append(Paragraph(escape(part),formula_style))
+                            story.append(Paragraph(math_markup(part),formula_style))
                         elif re.search(r"=|ceil|⌈",part):
                             story.append(Paragraph("Выполняем расчёт по формуле:",small))
-                            story.append(Paragraph(escape(part),formula_style))
+                            story.append(Paragraph(math_markup(part),formula_style))
                         else:
-                            story.append(Paragraph(escape(part),body))
+                            story.append(Paragraph(math_markup(part),body))
                 else:
                     # The source PDF flattened tables into one text run. Their values are
                     # restored as real ReportLab tables by add_work_tables().
@@ -292,11 +303,11 @@ def add_text_block(story, lines, work_no):
                     if m_table:
                         prefix=joined[:m_table.start()].strip()
                         if prefix:
-                            story.append(Paragraph(escape(prefix),body))
+                            story.append(Paragraph(math_markup(prefix),body))
                     elif len(buf)>1 and sum(bool(re.search(r"\\s{2,}",x)) for x in buf)>=2:
                         story.append(Preformatted("\\n".join(buf),ParagraphStyle("Pre",fontName="Times",fontSize=7.2,leading=8.8)))
                     else:
-                        story.append(Paragraph(escape(joined).replace("  "," "),body))
+                        story.append(Paragraph(math_markup(joined).replace("  "," "),body))
             buf=[]
     section_heads=("цель работы","цель:","теоретические основы","алгоритм выполнения работы","расчёт","расчет","ход работы","формулы","оценка возможных потерь","итоговая таблица","вывод","контрольные вопросы","результаты","исходные данные")
     for line in lines:
@@ -304,19 +315,19 @@ def add_text_block(story, lines, work_no):
             flush(); continue
         low=line.lower().rstrip(":")
         if low.startswith("контрольные вопросы"):
-            flush(); story.append(Paragraph(escape(line),heading)); in_qa=True; continue
+            flush(); story.append(Paragraph(math_markup(line),heading)); in_qa=True; continue
         if in_qa and not any(low.startswith(h) for h in section_heads if h != "контрольные вопросы"):
-            flush(); story.append(Paragraph(escape(line),qa_style)); continue
+            flush(); story.append(Paragraph(math_markup(line),qa_style)); continue
         if in_qa: in_qa=False
         if re.match(r"^вывод\b",line,re.I):
             flush(); add_tables_once()
-            story.append(Paragraph(escape(line),heading))
+            story.append(Paragraph(math_markup(line),heading))
         elif any(low.startswith(h) for h in section_heads):
             flush()
-            story.append(Paragraph(escape(line),heading))
+            story.append(Paragraph(math_markup(line),heading))
         elif re.match(r"^\d+[\.\)]\s+",line) or re.match(r"^[•\-]\s+",line):
             flush()
-            story.append(Paragraph(escape(line),small))
+            story.append(Paragraph(math_markup(line),small))
         else:
             buf.append(line)
     flush()
@@ -358,9 +369,9 @@ for i in range(7):
     overall_idx=next((k for k,x in enumerate(lines) if re.search(r"общий итог",x,re.I)),None)
     if overall_idx is not None:
         lines=lines[:overall_idx]
-    story.append(Paragraph(f"Практическая работа № {i+1}. {escape(TITLES[i])}",work_title))
+    story.append(Paragraph(math_markup(f"Практическая работа № {i+1}. {TITLES[i]}"),work_title))
     # Use one clean objective; discard wrapped duplicate fragments from the source PDF.
-    story.append(Paragraph(escape("Цель работы: "+OBJECTIVES[i]),goal))
+    story.append(Paragraph(math_markup("Цель работы: "+OBJECTIVES[i]),goal))
     objective_idx=next((k for k,x in enumerate(lines) if re.match(r"^цель\b",x,re.I)),None)
     theory_idx=next((k for k,x in enumerate(lines) if re.search(r"теоретические основы",x,re.I)),None)
     if theory_idx is not None:
@@ -380,7 +391,7 @@ for i in range(7):
     if cut is not None: lines=lines[cut:]
     # Theory is a continuous section, without artificial subheadings.
     for idx in THEORY_BY_WORK[i]:
-        story.append(Paragraph(escape(fix_exponents(THEORY[idx])),body))
+        story.append(Paragraph(math_markup(THEORY[idx]),body))
     # Remaining source material starts with the algorithm/calculations and retains original results.
     if theory_idx is None:
         # Keep any source headings and calculations after the newly added theory.
