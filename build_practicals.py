@@ -90,6 +90,7 @@ table_style=ParagraphStyle("Table",fontName="Times",fontSize=7.4,leading=9,space
 cell_style=ParagraphStyle("Cell",fontName="Times",fontSize=6.8,leading=8.3)
 head_style=ParagraphStyle("CellHead",fontName="Times-Bold",fontSize=7.4,leading=9)
 qa_style=ParagraphStyle("ControlQuestions",fontName="Times",fontSize=9.2,leading=11,spaceAfter=3)
+formula_style=ParagraphStyle("Formula",fontName="Times",fontSize=10.2,leading=14,leftIndent=12,spaceAfter=5)
 
 def fix_exponents(value):
     # Liberation Serif does not contain superscript minus; keep negative powers explicit.
@@ -267,10 +268,23 @@ def add_text_block(story, lines, work_no):
                 # Practical 3 contains multi-step bus-count calculations. Keep each
                 # sentence/formula on its own line instead of merging it into a block.
                 if work_no == 3:
-                    parts=re.split(r"(?<=[.;])\\s+|;\\s*",joined)
-                    for part in (x.strip() for x in parts):
-                        if part:
-                            story.append(Paragraph(escape(part),small if re.search(r"=|КАТ|Побщ|Nбаз",part) else body))
+                    parts=[x.strip() for x in re.split(r"(?<=[.;])\\s+|;\\s*",joined) if x.strip()]
+                    for part in parts:
+                        low=part.lower()
+                        if re.search(r"nбаз|базов",low):
+                            story.append(Paragraph("Вычисляем базовое количество автобусов по формуле:",small))
+                            story.append(Paragraph(escape(part),formula_style))
+                        elif re.search(r"кат|коэффициент использования|\bки\b",low):
+                            story.append(Paragraph("Учитываем коэффициент использования и определяем итоговое количество автобусов:",small))
+                            story.append(Paragraph(escape(part),formula_style))
+                        elif re.search(r"побщ|расход топлива|топлив",low):
+                            story.append(Paragraph("Вычисляем расход топлива:",small))
+                            story.append(Paragraph(escape(part),formula_style))
+                        elif re.search(r"=|ceil|⌈",part):
+                            story.append(Paragraph("Выполняем расчёт по формуле:",small))
+                            story.append(Paragraph(escape(part),formula_style))
+                        else:
+                            story.append(Paragraph(escape(part),body))
                 else:
                     # The source PDF flattened tables into one text run. Their values are
                     # restored as real ReportLab tables by add_work_tables().
