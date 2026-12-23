@@ -265,6 +265,45 @@ def add_work_tables(story, n):
         ],[32*mm,27*mm,43*mm,28*mm,25*mm])
 
 def add_text_block(story, lines, work_no):
+    # Practical 3 is rendered explicitly: the source PDF flattened its formula
+    # lines and caused empty/repeated captions in the rebuilt document.
+    if work_no == 3:
+        add_work_tables(story, 3)
+        story.append(Paragraph("Пошаговый расчёт количества автобусов", heading))
+        story.append(Paragraph("Формула базового количества: Nбаз = ⌈Nэ / (M × КМ)⌉. Итоговое количество с коэффициентами: N = ⌈Nбаз × Квс × Кпу × Ки⌉. В расчёте приняты Квс = 1,0 (день), Кпу = 1,0 (хорошая погода), Ки = 1,1.", body))
+        routes = [
+            ("Эвакуация с предприятия «Евроцемент»", "11 030", "70", "0,7", [
+                ("ЛиАЗ-5256", "42", "376", "414", "30", "21,00", "8 694,00"),
+                ("ПАЗ-3201", "21", "751", "827", "32,1", "22,47", "18 582,69"),
+                ("ПАЗ-672", "23", "686", "755", "24", "16,80", "12 684,00")]),
+            ("Эвакуация по месту жительства, г. Снежное", "66 230", "36", "0,6", [
+                ("ЛиАЗ-5256", "42", "2 629", "2 892", "30", "10,80", "31 233,60"),
+                ("ПАЗ-3201", "21", "5 257", "5 783", "32,1", "11,556", "66 828,35"),
+                ("ПАЗ-672", "23", "4 800", "5 280", "24", "8,64", "45 619,20")])
+        ]
+        for route, people, distance, km, buses in routes:
+            story.append(Paragraph(route, heading))
+            story.append(Paragraph(f"Исходные значения: Nэ = {people} чел.; S = {distance} км; КМ = {km}.", body))
+            for name, seats, base, total, rate, one, allfuel in buses:
+                story.append(Paragraph(f"{name}, {seats} сидячих места", small))
+                story.append(Paragraph("1. Вычисляем базовое количество автобусов:", small))
+                story.append(Paragraph(f"Nбаз = ⌈{people} / ({seats} × {km})⌉ = {base}.", formula_style))
+                story.append(Paragraph("2. Учитываем коэффициенты и определяем итоговое количество:", small))
+                story.append(Paragraph(f"N = ⌈{base} × 1,0 × 1,0 × 1,1⌉ = {total} автобусов.", formula_style))
+                story.append(Paragraph("3. Вычисляем расход топлива на один рейс:", small))
+                story.append(Paragraph(f"П = {rate} × {distance} / 100 = {one} л.", formula_style))
+                story.append(Paragraph("4. Определяем общий расход топлива:", small))
+                story.append(Paragraph(f"Побщ = {total} × {one} = {allfuel} л.", formula_style))
+        story.append(Paragraph("Вывод", heading))
+        story.append(Paragraph("Для эвакуации 11 030 работников на 70 км требуется 414 автобусов ЛиАЗ-5256, 827 ПАЗ-3201 или 755 ПАЗ-672 при использовании каждого типа отдельно. Для эвакуации 66 230 жителей на 36 км требуется соответственно 2 892, 5 783 или 5 280 автобусов. Расход топлива рассчитан для одного рейса в одну сторону. Для полного цикла «туда–обратно» его следует удвоить. Стоимость топлива определяется после подстановки фактических цен за литр.", body))
+        qidx=next((k for k,x in enumerate(lines) if re.search(r"контрольные вопросы",x,re.I)),None)
+        if qidx is not None:
+            story.append(Paragraph("Контрольные вопросы", heading))
+            for line in lines[qidx+1:]:
+                if not line.strip(): 
+                    continue
+                story.append(Paragraph(math_markup(line), qa_style))
+        return
     buf=[]; tables_added=False; in_qa=False
     def add_tables_once():
         nonlocal tables_added
