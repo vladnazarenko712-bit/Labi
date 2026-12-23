@@ -37,7 +37,12 @@ jobs:
           required=["0,069","0,040","2,625","4,804","0,00057","Никель","11,28 км","2 784,5"]
           missing=[x for x in required if x not in t]
           assert not missing, f"Missing key variant 13 values: {missing}"
-          print("Validated",len(d),"pages; all seven practicals found.")
+          assert "0,00057 × 0,00065" in t, "Incorrect nickel ICR substitution"
+          assert "3,705 × 10" in t, "Missing nickel ICR result"
+          assert "0,00057 × 0,0045" not in t and "2,88 × 10" not in t, "Stale cadmium calculation remains"
+          assert "минимальному уровню" in t, "Risk conclusion not corrected"
+          assert "низкому уровню" not in t, "Stale risk classification remains"
+          print("Validated",len(d),"pages; all seven practicals and corrected carcinogenic risk found.")
           PY
       - name: Upload finished PDF for visual review
         uses: actions/upload-artifact@v4
