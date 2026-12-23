@@ -270,7 +270,7 @@ def add_text_block(story, lines, work_no):
     if work_no == 3:
         add_work_tables(story, 3)
         story.append(Paragraph("Пошаговый расчёт количества автобусов", heading))
-        story.append(Paragraph("Формула базового количества: Nбаз = ⌈Nэ / (M × КМ)⌉. Итоговое количество с коэффициентами: N = ⌈Nбаз × Квс × Кпу × Ки⌉. В расчёте приняты Квс = 1,0 (день), Кпу = 1,0 (хорошая погода), Ки = 1,1.", body))
+        story.append(Paragraph("Формула базового количества: Nбаз = Nэ / (M × КМ), результат округляем вверх до целого автобуса. Итоговое количество: N = Nбаз × Квс × Кпу × Ки, результат также округляем вверх. Приняты Квс = 1,0 (день), Кпу = 1,0 (хорошая погода), Ки = 1,1.", body))
         routes = [
             ("Эвакуация с предприятия «Евроцемент»", "11 030", "70", "0,7", [
                 ("ЛиАЗ-5256", "42", "376", "414", "30", "21,00", "8 694,00"),
@@ -287,9 +287,9 @@ def add_text_block(story, lines, work_no):
             for name, seats, base, total, rate, one, allfuel in buses:
                 story.append(Paragraph(f"{name}, {seats} сидячих места", small))
                 story.append(Paragraph("1. Вычисляем базовое количество автобусов:", small))
-                story.append(Paragraph(f"Nбаз = ⌈{people} / ({seats} × {km})⌉ = {base}.", formula_style))
+                story.append(Paragraph(f"Nбаз = {people} / ({seats} × {km}) = {base}; округляем вверх до целого автобуса.", formula_style))
                 story.append(Paragraph("2. Учитываем коэффициенты и определяем итоговое количество:", small))
-                story.append(Paragraph(f"N = ⌈{base} × 1,0 × 1,0 × 1,1⌉ = {total} автобусов.", formula_style))
+                story.append(Paragraph(f"N = {base} × 1,0 × 1,0 × 1,1 = {total}; округляем вверх до {total} автобусов.", formula_style))
                 story.append(Paragraph("3. Вычисляем расход топлива на один рейс:", small))
                 story.append(Paragraph(f"П = {rate} × {distance} / 100 = {one} л.", formula_style))
                 story.append(Paragraph("4. Определяем общий расход топлива:", small))
