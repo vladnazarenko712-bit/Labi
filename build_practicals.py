@@ -356,7 +356,22 @@ def add_text_block(story, lines, work_no):
                         story.append(Paragraph(math_markup(joined).replace("  "," "),body))
             buf=[]
     section_heads=("цель работы","цель:","теоретические основы","алгоритм выполнения работы","расчёт","расчет","ход работы","формулы","оценка возможных потерь","итоговая таблица","вывод","контрольные вопросы","результаты","исходные данные")
-    for line in lines:
+    line_iter=iter(enumerate(lines))
+    for line_idx,line in line_iter:
+        # Keep practical 2, item 8 (heading + its full explanation and formula)
+        # together so the paragraph cannot split across a page boundary.
+        if work_no == 2 and re.match(r"^8[.)]\\s*Время поражающего действия", line, re.I):
+            flush()
+            block=[Paragraph(math_markup(line),small)]
+            continuation=[]
+            for next_idx,next_line in line_iter:
+                if not next_line.strip():
+                    break
+                continuation.append(next_line.strip())
+            if continuation:
+                block.append(Paragraph(math_markup(" ".join(continuation)),body))
+            story.append(KeepTogether(block))
+            continue
         if not line:
             flush(); continue
         low=line.lower().rstrip(":")
