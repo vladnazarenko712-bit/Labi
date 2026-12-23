@@ -98,9 +98,11 @@ def fix_exponents(value):
 
 def math_markup(value):
     s=escape(fix_exponents(value))
-    digits=str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹","0123456789")
-    s=re.sub(r"([A-Za-zА-Яа-я0-9)])⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)",
-             lambda m:m.group(1)+"<super>−"+m.group(2).translate(digits)+"</super>",s)
+    superscript_map=str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻·","0123456789−.")
+    # Convert complete Unicode superscript exponents, including decimal exponents
+    # such as ⁰·⁶ and ⁰·², into ReportLab markup. This avoids missing-glyph boxes.
+    s=re.sub(r"([A-Za-zА-Яа-я0-9)])([⁰¹²³⁴⁵⁶⁷⁸⁹⁻·]+)",
+             lambda m:m.group(1)+"<super>"+m.group(2).translate(superscript_map)+"</super>",s)
     s=re.sub(r"([A-Za-zА-Яа-я0-9])\^(-?\d+)",
              lambda m:m.group(1)+"<super>"+m.group(2).replace("-","−")+"</super>",s)
     s=re.sub(r"(?<![A-Za-zА-Яа-я0-9])([2-9])√",r"<super>\1</super>√",s)
@@ -152,7 +154,7 @@ def add_table(story, rows, widths):
     for ri,row in enumerate(rows):
         st=head_style if ri==0 else cell_style
         data.append([Paragraph(math_markup(str(v)),st) for v in row])
-    t=Table(data,colWidths=widths,repeatRows=1,hAlign="LEFT")
+    t=Table(data,colWidths=widths,repeatRows=1,hAlign="LEFT",splitByRow=0)
     t.setStyle(TableStyle([
         ("BACKGROUND",(0,0),(-1,0),colors.HexColor("#E8EDF3")),
         ("GRID",(0,0),(-1,-1),0.45,colors.HexColor("#8995A3")),
@@ -160,7 +162,8 @@ def add_table(story, rows, widths):
         ("LEFTPADDING",(0,0),(-1,-1),4),("RIGHTPADDING",(0,0),(-1,-1),4),
         ("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4)
     ]))
-    story.append(t); story.append(Spacer(1,5))
+    # Keep each compact table together so headers are never stranded at a page bottom.
+    story.append(KeepTogether([t,Spacer(1,5)]))
 
 def add_work_tables(story, n):
     if n==1:
