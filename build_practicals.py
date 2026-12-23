@@ -288,15 +288,20 @@ def add_text_block(story, lines, work_no):
             story.append(Paragraph(route, heading))
             story.append(Paragraph(f"Исходные значения: Nэ = {people} чел.; S = {distance} км; КМ = {km}.", body))
             for name, seats, base, total, rate, one, allfuel in buses:
-                story.append(Paragraph(f"{name}, {seats} сидячих места", small))
-                story.append(Paragraph("1. Вычисляем базовое количество автобусов:", small))
-                story.append(Paragraph(f"Nбаз = {people} / ({seats} × {km}) = {base}; округляем вверх до целого автобуса.", formula_style))
-                story.append(Paragraph("2. Учитываем коэффициенты и определяем итоговое количество:", small))
-                story.append(Paragraph(f"N = {base} × 1,0 × 1,0 × 1,1 = {total}; округляем вверх до {total} автобусов.", formula_style))
-                story.append(Paragraph("3. Вычисляем расход топлива на один рейс:", small))
-                story.append(Paragraph(f"П = {rate} × {distance} / 100 = {one} л.", formula_style))
-                story.append(Paragraph("4. Определяем общий расход топлива:", small))
-                story.append(Paragraph(f"Побщ = {total} × {one} = {allfuel} л.", formula_style))
+                # A bus calculation is one logical unit: never leave its final formula
+                # at the top of the next page without the bus heading and prior steps.
+                bus_block=[
+                    Paragraph(f"{name}, {seats} сидячих места", small),
+                    Paragraph("1. Вычисляем базовое количество автобусов:", small),
+                    Paragraph(f"Nбаз = {people} / ({seats} × {km}) = {base}; округляем вверх до целого автобуса.", formula_style),
+                    Paragraph("2. Учитываем коэффициенты и определяем итоговое количество:", small),
+                    Paragraph(f"N = {base} × 1,0 × 1,0 × 1,1 = {total}; округляем вверх до {total} автобусов.", formula_style),
+                    Paragraph("3. Вычисляем расход топлива на один рейс:", small),
+                    Paragraph(f"П = {rate} × {distance} / 100 = {one} л.", formula_style),
+                    Paragraph("4. Определяем общий расход топлива:", small),
+                    Paragraph(f"Побщ = {total} × {one} = {allfuel} л.", formula_style)
+                ]
+                story.append(KeepTogether(bus_block))
         story.append(Paragraph("Вывод", heading))
         story.append(Paragraph("Для эвакуации 11 030 работников на 70 км требуется 414 автобусов ЛиАЗ-5256, 827 ПАЗ-3201 или 755 ПАЗ-672 при использовании каждого типа отдельно. Для эвакуации 66 230 жителей на 36 км требуется соответственно 2 892, 5 783 или 5 280 автобусов. Расход топлива рассчитан для одного рейса в одну сторону. Для полного цикла «туда–обратно» его следует удвоить. Стоимость топлива определяется после подстановки фактических цен за литр.", body))
         qidx=next((k for k,x in enumerate(lines) if re.search(r"контрольные вопросы",x,re.I)),None)
