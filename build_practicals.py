@@ -222,7 +222,7 @@ def add_work_tables(story, n):
             ["ПАЗ-672","23","686","755","16,80 л","12 684,00 л АБ"]
         ],[27*mm,22*mm,26*mm,22*mm,29*mm,38*mm])
         add_table(story,[
-            ["Автобус","Сидячих мест","Без Ки (базовое)","КАТ с Ки","Топливо на рейс","Общий расход"],
+            ["Автобус","Сидячих мест","Без Ки (базовое)","С учётом Ки","Топливо на рейс","Общий расход"],
             ["ЛиАЗ-5256","42","2 629","2 892","10,80 л","31 233,60 л ДТ"],
             ["ПАЗ-3201","21","5 257","5 783","11,556 л","66 828,35 л газа"],
             ["ПАЗ-672","23","4 800","5 280","8,64 л","45 619,20 л АБ"]
@@ -242,7 +242,7 @@ def add_work_tables(story, n):
             ["15","Отдых сидя","1,0","100","100"],
             ["16","Просмотр телевизора / спокойный отдых","0,5","100","50"],
             ["17","Вечерняя гигиена","0,5","102","51"],["ИТОГО","","24,0","","2 784,5"]
-        ],[10*mm,75*mm,20*mm,28*mm,31*mm])
+        ],[16*mm,69*mm,20*mm,28*mm,31*mm])
     elif n==5:
         add_table(story,[
             ["Источник / продукт","Показатель","Значение"],
@@ -431,6 +431,9 @@ for i in range(7):
     lines=clean_lines(raw)
     # Keep all source tables and variant-specific input-data rows intact.
     lines=strip_title(lines,i+1)
+    # Remove flattened duplicate rows 16-17 from the source before rendering the real timetable.
+    if i == 3:
+        lines = [ln for ln in lines if not re.match(r"^№\s*Вид деятельности\b", ln, re.I)]
     overall_idx=next((k for k,x in enumerate(lines) if re.search(r"общий итог",x,re.I)),None)
     if overall_idx is not None:
         lines=lines[:overall_idx]
