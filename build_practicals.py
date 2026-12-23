@@ -360,7 +360,7 @@ def add_text_block(story, lines, work_no):
     for line_idx,line in line_iter:
         # Keep practical 2, item 8 (heading + its full explanation and formula)
         # together so the paragraph cannot split across a page boundary.
-        if work_no == 2 and re.match(r"^8[.)]\\s*Время поражающего действия", line, re.I):
+        if work_no == 2 and re.match(r"^8[.)]", line):
             flush()
             # Start item 8 on a fresh page so its explanation and formula stay together.
             story.append(PageBreak())
