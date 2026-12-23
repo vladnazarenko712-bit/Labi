@@ -34,7 +34,7 @@ jobs:
           assert all(f"Практическая работа № {i}" in t for i in range(1,8))
           assert t.count("Теоретические основы") == 7
           assert "Общий итог" not in t
-          assert all(x in t for x in ["0,069","0,040","2,625","11,28 км","2 784,5","12,811"]), "Missing key variant 13 table values"
+          assert all(x in t for x in ["0,069","0,040","2,625","4,804 × 10⁻⁷","0,00057","Никель","11,28 км","2 784,5","12,811"]), "Missing key variant 13 table values"
           print("Validated",len(d),"pages; all seven practicals found.")
           PY
       - name: Upload finished PDF for visual review
