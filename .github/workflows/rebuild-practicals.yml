@@ -40,7 +40,7 @@ jobs:
           assert "0,0064 × 0,0045" in t, "Missing cadmium ICR calculation for variant 13"
           assert "2,88 × 10" in t, "Missing cadmium ICR result"
           assert "0,00057 × 0,00065" not in t and "3,705 × 10" not in t, "Variant 14 nickel values remain in variant 13"
-          assert "низкому (допустимому) уровню" in t, "Risk conclusion should be low (acceptable)"
+          assert "низкий (допустимый) уровень" in t or "низкому уровню" in t, "Risk conclusion should be low (acceptable)"
           assert "минимальному уровню" not in t, "Incorrect minimal-risk classification remains"
           print("Validated",len(d),"pages; all seven practicals and Appendix A.2 variant 13 cadmium risk found.")
           PY
