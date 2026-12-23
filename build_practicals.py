@@ -433,7 +433,7 @@ for i in range(7):
     lines=strip_title(lines,i+1)
     # Remove flattened duplicate rows 16-17 from the source before rendering the real timetable.
     if i == 3:
-        lines = [ln for ln in lines if not re.match(r"^№\s*Вид деятельности\b", ln, re.I)]
+        lines = [ln for ln in lines if not any(marker in ln.lower() for marker in ("№ вид деятельности", "просмотр телевизора/спокойный", "вечерняя гигиена")) and not re.match(r"^отдых\s+0,5\s+100\s+50", ln, re.I)]
     overall_idx=next((k for k,x in enumerate(lines) if re.search(r"общий итог",x,re.I)),None)
     if overall_idx is not None:
         lines=lines[:overall_idx]
