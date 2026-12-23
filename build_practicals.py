@@ -362,6 +362,8 @@ def add_text_block(story, lines, work_no):
         # together so the paragraph cannot split across a page boundary.
         if work_no == 2 and re.match(r"^8[.)]\\s*Время поражающего действия", line, re.I):
             flush()
+            # Start item 8 on a fresh page so its explanation and formula stay together.
+            story.append(PageBreak())
             block=[Paragraph(math_markup(line),small)]
             continuation=[]
             for next_idx,next_line in line_iter:
